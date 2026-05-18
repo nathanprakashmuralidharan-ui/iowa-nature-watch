@@ -4,6 +4,7 @@ import Camera from './Camera'
 import Map from './Map'
 import Auth from './Auth'
 import Search from './Search'
+import DangerAlert from './DangerAlert'
 
 function App() {
   const [screen, setScreen] = useState('home')
@@ -38,6 +39,10 @@ function App() {
 
   if (screen === 'search') {
     return <Search onBack={() => setScreen('home')} onSelect={(sighting) => { setSelectedSighting(sighting); setScreen('map') }} />
+  }
+
+  if (screen === 'danger') {
+    return <DangerAlert onBack={() => setScreen('home')} />
   }
 
   return (
@@ -101,7 +106,10 @@ function App() {
           <h3 className="text-lg font-bold text-green-300 mb-2">Local Sightings</h3>
           <p className="text-green-400 text-sm">See what others have spotted around Iowa on a live map.</p>
         </div>
-        <div className="bg-green-900 rounded-2xl p-6">
+        <div
+          onClick={() => setScreen('danger')}
+          className="bg-green-900 rounded-2xl p-6 cursor-pointer hover:bg-green-800"
+        >
           <div className="text-3xl mb-3">⚠️</div>
           <h3 className="text-lg font-bold text-green-300 mb-2">Danger Alerts</h3>
           <p className="text-green-400 text-sm">Get instant warnings if something nearby is toxic or dangerous.</p>

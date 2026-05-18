@@ -11,13 +11,7 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
 })
 
-const defaultSightings = [
-  { id: 1, name: 'Bison', danger: 'caution', lat: 42.0308, lng: -93.6319, note: 'Spotted near Ada Hayden Park' },
-  { id: 2, name: 'Poison Ivy', danger: 'dangerous', lat: 42.0347, lng: -93.6201, note: 'Along the trail near ISU campus' },
-  { id: 3, name: 'White-tailed Deer', danger: 'safe', lat: 42.0275, lng: -93.6450, note: 'Grazing near Brookside Park' },
-  { id: 4, name: 'Rattlesnake', danger: 'dangerous', lat: 42.0412, lng: -93.6178, note: 'Near the river trail' },
-  { id: 5, name: 'Wild Turkey', danger: 'safe', lat: 42.0225, lng: -93.6387, note: 'Spotted on the north side' },
-]
+const defaultSightings = []
 
 const dangerColor = (danger) => {
   if (danger === 'dangerous') return '🔴'
