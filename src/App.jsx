@@ -1,3 +1,4 @@
+import { wildlife } from './Encyclopedia'
 import { useState, useEffect } from 'react'
 import { supabase } from './supabase'
 import Camera from './Camera'
@@ -5,11 +6,14 @@ import Map from './Map'
 import Auth from './Auth'
 import Search from './Search'
 import DangerAlert from './DangerAlert'
+import Encyclopedia from './Encyclopedia'
 
 function App() {
   const [screen, setScreen] = useState('home')
   const [user, setUser] = useState(null)
   const [selectedSighting, setSelectedSighting] = useState(null)
+  const [speciesOfDay, setSpeciesOfDay] = useState(null)
+  const [selectedSpecies, setSelectedSpecies] = useState(null)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -20,13 +24,18 @@ function App() {
     })
   }, [])
 
+  useEffect(() => {
+    const dayIndex = Math.floor(Date.now() / 86400000) % wildlife.length
+    setSpeciesOfDay(wildlife[dayIndex])
+  }, [])
+
   const handleLogout = async () => {
     await supabase.auth.signOut()
     setUser(null)
   }
 
   if (screen === 'auth') {
-    return <Auth onLogin={(user) => { setUser(user); setScreen('home') }} />
+    return <Auth onLogin={(user) => { setUser(user); setScreen('home') }} onBack={() => setScreen('home')} />
   }
 
   if (screen === 'camera') {
@@ -34,7 +43,7 @@ function App() {
   }
 
   if (screen === 'map') {
-    return <Map onBack={() => setScreen('home')} selectedSighting={selectedSighting} />
+    return <Map onBack={() => setScreen('home')} selectedSighting={selectedSighting} onViewSpecies={(species) => { setSelectedSpecies(species); setScreen('encyclopedia') }} />
   }
 
   if (screen === 'search') {
@@ -43,6 +52,10 @@ function App() {
 
   if (screen === 'danger') {
     return <DangerAlert onBack={() => setScreen('home')} />
+  }
+
+  if (screen === 'encyclopedia') {
+    return <Encyclopedia onBack={() => { setScreen('home'); setSelectedSpecies(null) }} preSelected={selectedSpecies} key={selectedSpecies?.name} />
   }
 
   return (
@@ -87,9 +100,39 @@ function App() {
           📷 Start Identifying
         </button>
       </section>
+      
+      {/* Species of the Day */}
+      {speciesOfDay && (
+        <section className="px-6 pb-8">
+          <h2 className="text-lg font-bold text-green-300 mb-3">🌟 Species of the Day</h2>
+          <div
+            onClick={() => { setSelectedSpecies(speciesOfDay); setScreen('encyclopedia') }}
+            className={`rounded-2xl p-5 border cursor-pointer hover:opacity-80 flex items-center gap-4 ${
+              speciesOfDay.danger === 'dangerous' ? 'bg-red-900 border-red-700' :
+              speciesOfDay.danger === 'caution' ? 'bg-yellow-900 border-yellow-700' :
+              'bg-green-900 border-green-700'
+            }`}
+          >
+            <span className="text-5xl">{speciesOfDay.emoji}</span>
+            <div>
+              <p className="font-bold text-white text-xl">{speciesOfDay.name}</p>
+              <p className="text-sm opacity-70 capitalize mb-1">{speciesOfDay.type} · {speciesOfDay.danger}</p>
+              <p className="text-sm opacity-80">{speciesOfDay.description}</p>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Feature Cards */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4 px-6 pb-16">
+        <div
+          onClick={() => setScreen('encyclopedia')}
+          className="bg-green-900 rounded-2xl p-6 cursor-pointer hover:bg-green-800"
+        >
+          <div className="text-3xl mb-3">📚</div>
+          <h3 className="text-lg font-bold text-green-300 mb-2">Wildlife Encyclopedia</h3>
+          <p className="text-green-400 text-sm">Browse Iowa plants and animals with safety info and first aid.</p>
+        </div>
         <div
           onClick={() => setScreen('search')}
           className="bg-green-900 rounded-2xl p-6 cursor-pointer hover:bg-green-800"
