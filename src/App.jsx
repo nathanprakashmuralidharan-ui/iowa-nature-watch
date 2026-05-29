@@ -1,4 +1,5 @@
 import { wildlife } from './Encyclopedia'
+import { requestNotificationPermission, startNotificationWatch, stopNotificationWatch } from './Notifications'
 import { useState, useEffect } from 'react'
 import { supabase } from './supabase'
 import Camera from './Camera'
@@ -14,6 +15,9 @@ function App() {
   const [selectedSighting, setSelectedSighting] = useState(null)
   const [speciesOfDay, setSpeciesOfDay] = useState(null)
   const [selectedSpecies, setSelectedSpecies] = useState(null)
+  const [notificationsOn, setNotificationsOn] = useState(false)
+  const [watchId, setWatchId] = useState(null)
+  const [nearbyCount, setNearbyCount] = useState(0)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -28,6 +32,22 @@ function App() {
     const dayIndex = Math.floor(Date.now() / 86400000) % wildlife.length
     setSpeciesOfDay(wildlife[dayIndex])
   }, [])
+
+  const toggleNotifications = async () => {
+    if (notificationsOn) {
+      stopNotificationWatch(watchId)
+      setNotificationsOn(false)
+      setWatchId(null)
+      setNearbyCount(0)
+    } else {
+      const granted = await requestNotificationPermission()
+      if (granted) {
+        const id = startNotificationWatch((count) => setNearbyCount(count))
+        setWatchId(id)
+        setNotificationsOn(true)
+      }
+    }
+  }
 
   const handleLogout = async () => {
     await supabase.auth.signOut()
@@ -67,24 +87,32 @@ function App() {
           <h1 className="text-2xl font-bold text-green-400">🌿 Iowa Nature Watch</h1>
           <p className="text-green-500 text-sm">Ames, Iowa</p>
         </div>
-        {user ? (
-          <div className="flex items-center gap-3">
-            <p className="text-green-400 text-sm">{user.email}</p>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={toggleNotifications}
+            className={`px-3 py-2 rounded-full text-sm font-bold ${notificationsOn ? 'bg-red-600 text-white' : 'bg-green-900 text-green-300'}`}
+          >
+            {notificationsOn ? `🔔 ${nearbyCount > 0 ? `${nearbyCount} nearby` : 'On'}` : '🔕 Alerts'}
+          </button>
+          {user ? (
+            <div className="flex items-center gap-2">
+              <p className="text-green-400 text-sm hidden md:block">{user.email}</p>
+              <button
+                onClick={handleLogout}
+                className="bg-green-700 hover:bg-green-600 text-white px-4 py-2 rounded-full text-sm"
+              >
+                Sign Out
+              </button>
+            </div>
+          ) : (
             <button
-              onClick={handleLogout}
+              onClick={() => setScreen('auth')}
               className="bg-green-700 hover:bg-green-600 text-white px-4 py-2 rounded-full text-sm"
             >
-              Sign Out
+              Sign In
             </button>
-          </div>
-        ) : (
-          <button
-            onClick={() => setScreen('auth')}
-            className="bg-green-700 hover:bg-green-600 text-white px-4 py-2 rounded-full text-sm"
-          >
-            Sign In
-          </button>
-        )}
+          )}
+        </div>
       </header>
 
       {/* Hero */}
